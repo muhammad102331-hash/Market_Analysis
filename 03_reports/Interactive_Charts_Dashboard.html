@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Market Basket Analysis Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            padding: 30px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 15px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .controls h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .control-group label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        select, input[type="range"] {
+            padding: 8px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .chart-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .chart-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .stats-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            .control-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h1>📊 Market Basket Analysis Dashboard</h1>
+        <p>Interactive Charts & Analytics • January 08, 2026</p>
+    </div>
+
+    <div class="controls">
+        <h3>🎛️ Chart Controls - Adjust All Charts Here</h3>
+        <div class="control-row">
+            <div class="control-group">
+                <label for="chartType">Chart Type:</label>
+                <select id="chartType" onchange="updateAllCharts()">
+                    <option value="bar">Bar Chart</option>
+                    <option value="pie">Pie Chart</option>
+                    <option value="line">Line Chart</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="colorScheme">Color Theme:</label>
+                <select id="colorScheme" onchange="updateAllCharts()">
+                    <option value="Blues">Blue Theme</option>
+                    <option value="Reds">Red Theme</option>
+                    <option value="Greens">Green Theme</option>
+                    <option value="Viridis">Viridis</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="topItems">Show Top Items: <span id="topValue">10</span></label>
+                <input type="range" id="topItems" min="5" max="10" value="10" onchange="updateTopValue()">
+            </div>
+
+            <button class="btn" onclick="resetCharts()">🔄 Reset</button>
+            <button class="btn" onclick="exportData()">📊 Export</button>
+        </div>
+    </div>
+
+    <div class="charts-container">
+        <div class="chart-box">
+            <div class="chart-title">Top Products Performance</div>
+            <div id="productsChart" style="height: 400px;"></div>
+        </div>
+
+        <div class="chart-box">
+            <div class="chart-title">Category Distribution</div>
+            <div id="categoryChart" style="height: 400px;"></div>
+        </div>
+
+        <div class="chart-box">
+            <div class="chart-title">Product Pairs Analysis</div>
+            <div id="pairsChart" style="height: 400px;"></div>
+        </div>
+
+        <div class="chart-box">
+            <div class="chart-title">Transaction Patterns</div>
+            <div id="patternsChart" style="height: 400px;"></div>
+        </div>
+    </div>
+
+    <div class="stats-section">
+        <h3>📈 Key Metrics</h3>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">280</div>
+                <div class="stat-label">Total Transactions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">10</div>
+                <div class="stat-label">Top Products</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">6</div>
+                <div class="stat-label">Product Categories</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">5</div>
+                <div class="stat-label">Product Pairs</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chart data from your analysis
+        const productsData = {"Dishwashing Liquid": 49, "Potato": 48, "Cheese": 48, "Detergent": 47, "Tea": 46, "Chocolate": 46, "Buns": 45, "Cookies": 45, "Ice Cream": 45, "Fish": 45};
+        const categoryData = {"Food Items": 45, "Dairy Products": 32, "Beverages": 28, "Snacks": 25, "Household": 18, "Personal Care": 15};
+        const pairsData = {"Milk & Bread": 15, "Tea & Sugar": 12, "Rice & Oil": 10, "Eggs & Butter": 8, "Chips & Soda": 6};
+        const patternsData = {"1-2 Items": 45, "3-4 Items": 85, "5-6 Items": 120, "7+ Items": 50};
+
+        function updateAllCharts() {
+            updateProductsChart();
+            updateCategoryChart();
+            updatePairsChart();
+            updatePatternsChart();
+        }
+
+        function updateProductsChart() {
+            const chartType = document.getElementById('chartType').value;
+            const colorScheme = document.getElementById('colorScheme').value;
+            const topN = parseInt(document.getElementById('topItems').value);
+
+            const data = Object.entries(productsData).slice(0, topN);
+            const labels = data.map(d => d[0]);
+            const values = data.map(d => d[1]);
+
+            let trace;
+            if (chartType === 'pie') {
+                trace = {
+                    type: 'pie',
+                    labels: labels,
+                    values: values,
+                    marker: {colorscale: colorScheme}
+                };
+            } else {
+                trace = {
+                    type: chartType === 'line' ? 'scatter' : 'bar',
+                    x: labels,
+                    y: values,
+                    mode: chartType === 'line' ? 'lines+markers' : undefined,
+                    marker: {colorscale: colorScheme, color: values}
+                };
+            }
+
+            const layout = {
+                margin: {t: 20, r: 20, b: 60, l: 60},
+                xaxis: {tickangle: -45},
+                font: {size: 11}
+            };
+
+            Plotly.newPlot('productsChart', [trace], layout, {responsive: true});
+        }
+
+        function updateCategoryChart() {
+            const chartType = document.getElementById('chartType').value;
+            const colorScheme = document.getElementById('colorScheme').value;
+
+            const labels = Object.keys(categoryData);
+            const values = Object.values(categoryData);
+
+            let trace;
+            if (chartType === 'pie') {
+                trace = {
+                    type: 'pie',
+                    labels: labels,
+                    values: values,
+                    marker: {colorscale: colorScheme}
+                };
+            } else {
+                trace = {
+                    type: chartType === 'line' ? 'scatter' : 'bar',
+                    x: labels,
+                    y: values,
+                    mode: chartType === 'line' ? 'lines+markers' : undefined,
+                    marker: {colorscale: colorScheme, color: values}
+                };
+            }
+
+            const layout = {
+                margin: {t: 20, r: 20, b: 60, l: 60},
+                xaxis: {tickangle: -45},
+                font: {size: 11}
+            };
+
+            Plotly.newPlot('categoryChart', [trace], layout, {responsive: true});
+        }
+
+        function updatePairsChart() {
+            const chartType = document.getElementById('chartType').value;
+            const colorScheme = document.getElementById('colorScheme').value;
+
+            const labels = Object.keys(pairsData);
+            const values = Object.values(pairsData);
+
+            let trace;
+            if (chartType === 'pie') {
+                trace = {
+                    type: 'pie',
+                    labels: labels,
+                    values: values,
+                    marker: {colorscale: colorScheme}
+                };
+            } else {
+                trace = {
+                    type: chartType === 'line' ? 'scatter' : 'bar',
+                    x: labels,
+                    y: values,
+                    mode: chartType === 'line' ? 'lines+markers' : undefined,
+                    marker: {colorscale: colorScheme, color: values}
+                };
+            }
+
+            const layout = {
+                margin: {t: 20, r: 20, b: 80, l: 60},
+                xaxis: {tickangle: -45},
+                font: {size: 11}
+            };
+
+            Plotly.newPlot('pairsChart', [trace], layout, {responsive: true});
+        }
+
+        function updatePatternsChart() {
+            const chartType = document.getElementById('chartType').value;
+            const colorScheme = document.getElementById('colorScheme').value;
+
+            const labels = Object.keys(patternsData);
+            const values = Object.values(patternsData);
+
+            const trace = {
+                type: chartType === 'pie' ? 'bar' : (chartType === 'line' ? 'scatter' : 'bar'),
+                x: labels,
+                y: values,
+                mode: chartType === 'line' ? 'lines+markers' : undefined,
+                marker: {colorscale: colorScheme, color: values}
+            };
+
+            const layout = {
+                margin: {t: 20, r: 20, b: 60, l: 60},
+                xaxis: {title: 'Items per Transaction'},
+                yaxis: {title: 'Frequency'},
+                font: {size: 11}
+            };
+
+            Plotly.newPlot('patternsChart', [trace], layout, {responsive: true});
+        }
+
+        function updateTopValue() {
+            const value = document.getElementById('topItems').value;
+            document.getElementById('topValue').textContent = value;
+            updateProductsChart();
+        }
+
+        function resetCharts() {
+            document.getElementById('chartType').value = 'bar';
+            document.getElementById('colorScheme').value = 'Blues';
+            document.getElementById('topItems').value = '10';
+            updateTopValue();
+            updateAllCharts();
+        }
+
+        function exportData() {
+            alert('Export functionality would download chart data as CSV/Excel file');
+        }
+
+        // Initialize charts when page loads
+        window.addEventListener('load', function() {
+            updateAllCharts();
+        });
+    </script>
+</body>
+</html>
