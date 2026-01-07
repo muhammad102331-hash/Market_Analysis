@@ -9,43 +9,7 @@ Comprehensive Market Basket Analysis on Pakistani retail transaction data to ide
 - **Revenue Optimization**: Recommend product placement and bundling strategies
 - **Strategic Insights**: Provide actionable recommendations for business growth
 
-## 🗂️ Project Structure
 
-```
-Market_Analysis/
-│
-├── 01_data/                     # Data storage
-│   ├── raw/                     # Original, immutable datasets
-│   ├── processed/               # Cleaned and transformed datasets
-│   └── external/                # Third-party reference data
-│
-├── 02_notebooks/                # Jupyter notebooks
-│   ├── exploratory/             # EDA and initial analysis
-│   ├── modeling/                # Association rules and modeling
-│   └── evaluation/              # Model validation and testing
-│
-├── 03_reports/                  # Generated analysis and presentations
-│   ├── figures/                 # Charts, plots, and visualizations
-│   ├── tables/                  # Summary tables and statistics
-│   └── presentations/           # Client deliverables and reports
-│
-├── 04_src/                      # Source code modules
-│   ├── data/                    # Data ingestion and cleaning
-│   ├── features/                # Feature engineering
-│   ├── models/                  # Market basket algorithms
-│   └── visualization/           # Plotting and dashboard functions
-│
-├── 05_references/               # Documentation and literature
-│
-├── 06_outputs/                  # Model outputs and results
-│   ├── models/                  # Saved model objects
-│   ├── predictions/             # Model predictions
-│   └── exports/                 # Exported datasets and results
-│
-├── 07_config/                   # Configuration files
-│
-└── 08_tests/                    # Unit tests and validation
-```
 
 ## 🚀 Getting Started
 
